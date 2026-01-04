@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爱心表白便签</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --note-size: 100px;
+            --animation-duration: 0.6s;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: #fdf2f7;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+            transition: background-color 0.5s ease;
+            margin: 0;
+            padding: 0;
+        }
+
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #fdf2f7;
+            z-index: 100;
+            transition: opacity 0.8s ease;
+        }
+
+        .love-note {
+            position: absolute;
+            width: var(--note-size);
+            height: var(--note-size);
+            background-color: #f43f5e;
+            transform: rotate(45deg) scale(0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all var(--animation-duration) cubic-bezier(0.17, 0.89, 0.32, 1.49);
+            z-index: 10;
+            will-change: transform, opacity;
+            cursor: pointer;
+        }
+
+        .love-note::before,
+        .love-note::after {
+            content: "";
+            position: absolute;
+            width: var(--note-size);
+            height: var(--note-size);
+            background-color: inherit;
+            border-radius: 50%;
+        }
+
+        .love-note::before {
+            top: calc(var(--note-size) / -2);
+            left: 0;
+        }
+
+        .love-note::after {
+            top: 0;
+            left: calc(var(--note-size) / -2);
+        }
+
+        .note-text {
+            position: relative;
+            z-index: 20;
+            font-family: 'Arial Rounded MT Bold', 'Microsoft YaHei', sans-serif;
+            font-size: 14px;
+            color: white;
+            text-align: center;
+            transform: rotate(-45deg);
+            width: 80px;
+            line-height: 1.3;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .love-note.show {
+            opacity: 0.9;
+            transform: rotate(45deg) scale(1);
+        }
+
+        .love-note:hover {
+            transform: rotate(45deg) scale(1.1) !important;
+            opacity: 1 !important;
+            z-index: 20;
+            transition: all 0.3s ease;
+        }
+
+        /* 不同颜色的爱心便签 */
+        .color-1 { background-color: #f43f5e; }
+        .color-2 { background-color: #ec4899; }
+        .color-3 { background-color: #8b5cf6; }
+        .color-4 { background-color: #f97316; }
+        .color-5 { background-color: #10b981; }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            :root {
+                --note-size: 80px;
+            }
+            
+            .note-text {
+                font-size: 12px;
+                width: 60px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --note-size: 70px;
+            }
+            
+            .note-text {
+                font-size: 11px;
+                width: 55px;
+            }
+        }
+
+        /* 加载动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-screen > * {
+            animation: fadeIn 1s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="start-screen">
+        <i class="fa fa-heart text-6xl text-pink-500 mb-6 animate-pulse"></i>
+        <h1 class="text-3xl md:text-4xl font-bold text-pink-700 mb-4">点击屏幕开始</h1>
+        <p class="text-pink-600 max-w-md text-center px-4">开启一场特别的表白，让爱意填满整个屏幕</p>
+    </div>
+
+    <script>
+        class LoveNotesApp {
+            constructor() {
+                this.loveMessages = [
+                    "我喜欢你，胜过一切",
+                    "记得好好吃饭，别饿肚子",
+                    "天气冷了，我好想见你",
+                    "你一笑，我的世界都亮了",
+                    "每天都在期待和你说话",
+                    "你的存在，让一切都值得",
+                    "想和你一起看遍所有风景",
+                    "见不到你的时候，全是想念",
+                    "你是我藏在心底的秘密",
+                    "照顾好自己，我会担心的",
+                    "喜欢你，是我做过最对的事",
+                    "今天也有在偷偷想你呀",
+                    "天冷了，记得多穿点衣服",
+                    "和你在一起的时光最美好",
+                    "你的眼睛里有星星",
+                    "想把所有温柔都给你",
+                    "别熬夜了，早点休息哦",
+                    "想陪你走过每个春夏秋冬",
+                    "看到好吃的，第一时间想到你",
+                    "你就是我要找的那个人",
+                    "不管多远，心都和你在一起",
+                    "今天的风，都带着对你的思念",
+                    "记得多喝水，保持好心情",
+                    "喜欢你的一切，包括小缺点",
+                    "想和你一起做很多很多事",
+                    "天气变凉，注意保暖呀",
+                    "我的心意，你感受到了吗",
+                    "见到你，所有烦恼都消失了",
+                    "你在我心里，很重要",
+                    "记得按时吃饭，别亏待自己",
+                    "我想每天都能见到你",
+                    "你的声音，很动听",
+                    "天冷了，手冷的话我帮你暖",
+                    "喜欢你，没有为什么",
+                    "记得好好照顾自己，我会想你",
+                    "和你聊天，时间总是过得很快",
+                    "你一笑，我就没辙了",
+                    "天气冷了，多喝热水哦",
+                    "我想和你有很多很多以后",
+                    "看到美景，想第一时间分享给你",
+                    "记得吃早餐，对身体好",
+                    "你是我不期而遇的惊喜",
+                    "天冷了，别感冒啦",
+                    "我喜欢你，认真且坚定",
+                    "记得多休息，别太累了",
+                    "想牵着你的手，一直走下去",
+                    "你的可爱，治愈了一切",
+                    "天气冷了，抱抱你就暖和了",
+                    "我想每天对你说晚安",
+                    "你是我最想珍惜的人"
+                ];
+
+                this.startScreen = document.querySelector('.start-screen');
+                this.body = document.body;
+                this.hasStarted = false;
+                this.notes = [];
+                this.animationIds = new Map();
+
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.preloadAssets();
+            }
+
+            bindEvents() {
+                // 使用事件委托，避免多次绑定
+                this.body.addEventListener('click', (e) => {
+                    if (!this.hasStarted) {
+                        this.startApp();
+                    } else if (e.target.classList.contains('love-note')) {
+                        this.handleNoteClick(e.target);
+                    }
+                });
+
+                // 窗口大小变化时重新布局
+                window.addEventListener('resize', this.debounce(() => {
+                    this.repositionNotes();
+                }, 250));
+
+                // 防止双击选中文本
+                this.body.addEventListener('selectstart', (e) => {
+                    if (this.hasStarted) e.preventDefault();
+                });
+            }
+
+            startApp() {
+                this.hasStarted = true;
+                
+                // 隐藏开始屏幕
+                this.startScreen.style.opacity = '0';
+                setTimeout(() => {
+                    this.startScreen.style.display = 'none';
+                }, 800);
+
+                // 分批创建便签，避免性能问题
+                this.createNotesInBatches();
+            }
+
+            createNotesInBatches() {
+                const batchSize = 5;
+                const delay = 200;
+
+                for (let i = 0; i < this.loveMessages.length; i += batchSize) {
+                    setTimeout(() => {
+                        const batch = this.loveMessages.slice(i, i + batchSize);
+                        batch.forEach((message, batchIndex) => {
+                            setTimeout(() => {
+                                this.createLoveNote(message);
+                            }, batchIndex * 50);
+                        });
+                    }, i * delay);
+                }
+            }
+
+            createLoveNote(message) {
+                const note = document.createElement('div');
+                const text = document.createElement('div');
+                
+                const colorClass = `color-${Math.floor(Math.random() * 5) + 1}`;
+                note.className = `love-note ${colorClass}`;
+                text.className = 'note-text';
+                text.textContent = message;
+                
+                note.appendChild(text);
+                this.body.appendChild(note);
+
+                // 设置随机位置
+                this.setRandomPosition(note);
+
+                // 添加动画
+                requestAnimationFrame(() => {
+                    note.classList.add('show');
+                });
+
+                // 添加浮动动画
+                this.addFloatAnimation(note);
+
+                this.notes.push(note);
+            }
+
+            setRandomPosition(note) {
+                const noteSize = parseInt(getComputedStyle(document.documentElement)
+                    .getPropertyValue('--note-size'));
+                const screenWidth = window.innerWidth;
+                const screenHeight = window.innerHeight;
+                
+                const maxX = screenWidth - noteSize;
+                const maxY = screenHeight - noteSize;
+                const randomX = Math.floor(Math.random() * maxX);
+                const randomY = Math.floor(Math.random() * maxY);
+                
+                note.style.left = `${randomX}px`;
+                note.style.top = `${randomY}px`;
+            }
+
+            addFloatAnimation(element) {
+                let angle = 0;
+                const originalTop = parseInt(element.style.top);
+                const animationId = Symbol();
+                
+                const animate = () => {
+                    angle += 0.02;
+                    const floatY = Math.sin(angle) * 8;
+                    element.style.top = `${originalTop + floatY}px`;
+                    
+                    this.animationIds.set(animationId, requestAnimationFrame(animate));
+                };
+                
+                this.animationIds.set(animationId, requestAnimationFrame(animate));
+            }
+
+            handleNoteClick(note) {
+                // 点击效果：放大然后消失
+                note.style.transform = 'rotate(45deg) scale(1.2)';
+                note.style.opacity = '0';
+                
+                setTimeout(() => {
+                    if (note.parentNode) {
+                        note.parentNode.removeChild(note);
+                        this.notes = this.notes.filter(n => n !== note);
+                        
+                        // 清理动画
+                        this.animationIds.forEach((id, key) => {
+                            if (key.description === note._animationId) {
+                                cancelAnimationFrame(id);
+                                this.animationIds.delete(key);
+                            }
+                        });
+                    }
+                }, 300);
+            }
+
+            repositionNotes() {
+                this.notes.forEach(note => {
+                    this.setRandomPosition(note);
+                });
+            }
+
+            debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+
+            preloadAssets() {
+                // 预加载字体等资源
+                const link = document.createElement('link');
+                link.rel = 'preload';
+                link.href = 'https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css';
+                link.as = 'style';
+                document.head.appendChild(link);
+            }
+
+            destroy() {
+                // 清理资源
+                this.animationIds.forEach(id => cancelAnimationFrame(id));
+                this.animationIds.clear();
+                this.notes = [];
+            }
+        }
+
+        // 页面加载完成后初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            new LoveNotesApp();
+        });
+    </script>
+</body>
+</html>
